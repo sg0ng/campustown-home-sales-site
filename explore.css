@@ -11,11 +11,11 @@
 .geography { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 18px; align-items: center }
 #map { position: relative; background: var(--track); border-radius: 12px; overflow: hidden }
 #map svg { display: block; width: 100%; background: url(states.svg) center/contain no-repeat; fill: #102e38; stroke: #18323b; stroke-width: 2.5 }
-#map .selected { stroke: #ac3905; stroke-width: 6 }
+#map .selected { stroke: var(--mean); stroke-width: 6 }
 #explore #map button { position: absolute; transform: translate(-50%,-50%); background: #143440; color: white; border: 1px solid white; font: bold 12px "DM Sans", sans-serif; width: clamp(25px,4vw,35px); aspect-ratio: 1; padding: 0; border-radius: 50% }
 #key { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px }
 #explore #key button { text-align: left; border-radius: 6px; font-size: .84rem; min-height: 34px }
-#explore #map button:is([aria-pressed=true],:hover), #explore #key button:is([aria-pressed=true],:hover) { background: #a83c08; color: white }
+#explore #map button:is([aria-pressed=true],:hover), #explore #key button:is([aria-pressed=true],:hover) { background: var(--mean); color: var(--surface) }
 .pair { grid-template-columns: repeat(2,minmax(0,1fr)) }
 .pair > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px }
 .pair p { color: var(--accent); font-weight: 650; margin-bottom: 0 }
@@ -24,9 +24,6 @@
 #explore th:first-child, #explore td:first-child { text-align: left }
 #explore th { background: var(--pale) }
 #explore th button { padding: 0; text-align: inherit }
-#explore th button::after { content: " ↕" }
-#explore [aria-sort=ascending] button::after { content: " ↑" }
-#explore [aria-sort=descending] button::after { content: " ↓" }
 #explore .bar { height: 5px; margin-top: 5px }
 @media(max-width: 930px) {
   .geography { grid-template-columns: 1fr }
@@ -45,4 +42,58 @@
   #explore th, #explore td { padding: 8px 2px; overflow-wrap: anywhere }
   #explore th:nth-child(3) { width: 32% }
   #explore th:nth-child(2) { width: 18% }
+}
+
+/* Shared interaction styles */
+:where(button, select, input, a):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+:where(button, select, input, a) { transition: background-color .15s, border-color .15s, box-shadow .15s }
+select, button { cursor: pointer }
+select, input:not([type=range]) { min-height: 44px; border-color: color-mix(in srgb,var(--muted) 52%,var(--surface)); font-weight: 500 }
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23067478' stroke-width='2'/%3E%3C/svg%3E");
+  background-size: 16px;
+  background-position: right 10px center;
+  background-repeat: no-repeat;
+}
+[data-theme=dark] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2357d6cd' stroke-width='2'/%3E%3C/svg%3E") }
+body select, .filters select, .pair select { padding-right: 30px }
+input:hover, select:hover, #theme:hover, nav a:hover { border-color: var(--accent) }
+a:hover { text-decoration-thickness: 2px }
+#explore #clear:hover { box-shadow: 0 0 0 4px var(--pale); filter: brightness(1.1) }
+#explore #map button:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 7px #13343d }
+#mapLabel { display: inline-block; vertical-align: middle; font: 650 .87rem "DM Sans", sans-serif; background: var(--pale); color: var(--accent); border-radius: 20px; padding: 6px 12px }
+#explore th button svg { width: 1em; height: 1em; vertical-align: middle; margin-left: 3px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round }
+[aria-sort=ascending] path:last-child, [aria-sort=descending] path:first-child { opacity: .15 }
+#explore th:not([aria-sort=none]) button, #explore th button:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px }
+#explore tbody tr:hover { background: var(--pale) }
+.filter-panel, .controls {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: clamp(12px,2vw,24px);
+  border-radius: 14px;
+}
+.filters { margin: 0 0 16px }
+#scope { display: inline-block; margin: 0 0 0 12px; font-size: .85rem }
+#explore #clear { margin: 0; font-size: .9rem }
+.metrics { margin-top: 14px; padding: 24px; color: var(--ink); font-weight: 550; font-size: .93rem }
+.metrics strong { color: var(--accent); font-variant-numeric: tabular-nums }
+@media(min-width: 581px) {
+  .metrics div + div { border-left: 1px solid var(--line); padding-left: 6% }
+}
+@media(max-width: 760px) {
+  #scope { display: block; margin: 12px 0 0 }
+  .metrics { padding: 14px }
+  .filters, .pair { grid-template-columns: 1fr }
+  .filters > *, .pair > * { min-width: 0 }
+  .filters input, .filters select, .pair select { font-size: 1rem; padding-left: 10px }
+  .pair { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .pair select { font-size: .82rem; padding-left: 4px }
+  nav { justify-content: flex-start }
+}
+@media(min-width: 450px) and (max-width: 760px) {
+  .filters { grid-template-columns: repeat(2,minmax(0,1fr)) }
 }

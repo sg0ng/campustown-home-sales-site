@@ -126,6 +126,7 @@
       <p class="eyebrow">Interactive dashboard</p>
       <h2 id="explore-title">Explore sales</h2>
       <p class="note">These filters affect Explore only. Copy the page address to share your selections.</p>
+      <div class="filter-panel">
       <div class="filters">
         <label>City<select id="place"><option value="">All cities</option></select></label>
         <label>Sale year<select id="sold"><option value="">All years</option></select></label>
@@ -140,12 +141,13 @@
       </div>
       <button id="clear">Reset filters</button>
       <p class="note" id="scope"></p>
+      </div>
       <div class="metrics" aria-live="polite">
         <div>Sales<strong id="salesCount"></strong></div>
         <div>Median sale price<strong id="saleMedian"></strong></div>
         <div>Median days on market<strong id="dayMedian"></strong></div>
       </div>
-      <h3>Choose a city</h3>
+      <h3>Choose a city <span id="mapLabel"></span></h3>
       <p class="note">Select a numbered marker or city name. Select it again to show all cities. Lines connect nearby markers to their locations.</p>
       <div class="geography">
         <div id="map" role="group" aria-label="City locations in the contiguous United States">
