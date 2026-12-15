@@ -95,7 +95,7 @@
         <button type="button" id="theme" role="switch" aria-checked="false">Dark mode</button>
       </div>
       <h1>College-town home sales</h1>
-      <nav aria-label="Jump to question"><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a></nav>
+      <nav aria-label="Jump to question"><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a><a href="#insights">Insights</a></nav>
     </header>
     <p id="status" role="status">Loading sale records…</p>
     <section aria-labelledby="q1">
@@ -175,6 +175,32 @@
       <div class="controls"><label>Campus area<select id="campus"></select></label><label>Maximum budget ($)<input id="budget" type="number" step="any" value="400000" required></label><label>Minimum bedrooms<input id="minimumBeds" type="number" min="0" value="2" required></label></div>
       <p class="answer" id="answer10" aria-live="polite"></p>
       <figure class="plot" id="plot10"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section id="insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+      <article>
+        <h3>P1. How one sale changed the picture in Athens</h3>
+        <div id="quality"></div>
+      </article>
+      <article id="experience">
+        <h3>P2. Working with a coding agent</h3>
+        <p>For this project, I prefer using a coding agent to build the site and pandas or SQL
+        to check the results. The biggest difference for me was deciding what a visitor should
+        be able to do. In a Jupyter notebook, I could filter the sales by price, group them by
+        city and inspect the median days on market. To try another range, I could edit the
+        values and rerun the cell.</p>
+        <p>For <a href="#q8">Q8</a>, I wanted visitors to enter their own limits and immediately see
+        which cities were fastest. The agent connected the inputs to the chart and the written
+        answer. It also handled cases I would need to account for in a notebook, like a city
+        with no qualifying sales or several cities tied for the shortest time.</p>
+        <p>One check I found especially useful was setting both price limits to the same amount.
+        Only sales at exactly that price should count, and they still need both listing and
+        contract dates. The agent compared the browser results with a separate pandas calculation.
+        That gave me more confidence than seeing the chart and text agree, since both could
+        repeat the same filtering mistake. I would use that same check again before sharing
+        an interactive report.</p>
+      </article>
       <a href="#top">Back to top ↑</a>
     </section>
     <footer>Source · <a href="data/college_town_home_sales.csv">College-town home sales (CSV)</a> · <a href="docs/data_description_sheet.md">Data notes</a>. Reported prices have not been verified against county records.</footer>
@@ -261,10 +287,10 @@
       const valid = [], all = [];
       for (const [name, prices] of groups) {
         const qualifying = prices.filter(p => minimum <= p && p <= maximum);
-        valid.push({ name, mean: qualifying.reduce((sum, p) => sum + p, 0) / qualifying.length, median: median(qualifying) });
+        valid.push({ name, count: qualifying.length, mean: qualifying.reduce((sum, p) => sum + p, 0) / qualifying.length, median: median(qualifying) });
         const middle = median(prices);
         const mean = prices.reduce((sum, p) => sum + p, 0) / prices.length;
-        all.push({ name, median: middle, mean, gap: (mean - middle) / middle, high: Math.max(...prices) });
+        all.push({ name, count: prices.length, median: middle, mean, gap: (mean - middle) / middle, high: Math.max(...prices) });
       }
       valid.sort((a, b) => b.median - a.median);
       all.sort((a, b) => b.gap - a.gap);
@@ -276,6 +302,39 @@
       chart('medians', valid);
       chart('gaps', all, true);
       moreQuestions(headers, rows, all, valid);
+      showQuality(all, valid);
+    }
+
+    function showQuality(all, valid) {
+      const before = all.find(city => city.name === 'Athens, GA');
+      const after = valid.find(city => city.name === before.name);
+      const rank = (cities, city) => 1 + cities.filter(c => c.mean > city.mean).length;
+      const withoutHighest = (before.mean * before.count - before.high) / (before.count - 1);
+
+      byId('quality').innerHTML = `
+        <p>In <a href="#q2">Q2</a>, the mean sale price in Athens, GA was ${percent.format(before.gap)}
+        above the median, the largest gap of any city. One recorded sale stood out at ${money(before.high)}.
+        I wanted to know how much that single entry influenced the result. Leaving out just that sale
+        would bring the mean down to ${money(withoutHighest)}, a drop of ${money(before.mean - withoutHighest)} per sale.</p>
+        <p>For the comparison in <a href="#q3">Q3</a>, I applied the same rule to every city.
+        I kept prices from ${money(minimum)} through ${money(maximum)}, including both endpoints.
+        That excluded ${before.count - after.count} sales in Athens. Some expensive properties may be genuine
+        luxury homes, so I kept the original records intact and used all of them for Q2.</p>
+        <table>
+          <caption>Athens, GA · Effect of the price rule</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">All sales</th><th scope="col">In range</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Sales</th><td>${before.count.toLocaleString('en-US')}</td><td>${after.count.toLocaleString('en-US')}</td></tr>
+            <tr><th scope="row">Mean</th><td>${money(before.mean)}</td><td>${money(after.mean)}</td></tr>
+            <tr><th scope="row">Median</th><td>${money(before.median)}</td><td>${money(after.median)}</td></tr>
+            <tr><th scope="row">Mean rank</th><td>#${rank(all, before)}</td><td>#${rank(valid, after)}</td></tr>
+          </tbody>
+        </table>
+        <p>Using the unrounded means, the full rule lowered the average by ${money(before.mean - after.mean)} and Athens
+        slipped ${rank(valid, after) - rank(all, before)} places in the ranking. The median stayed at ${money(after.median)}.
+        Every dollar in an unusually large sale adds to the total used for the mean.
+        The median depends on the middle of the sorted prices, where the values barely moved.
+        For someone trying to understand what a typical buyer paid in Athens, I would start with the median.</p>`;
     }
 
     async function load() {
