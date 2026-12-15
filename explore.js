@@ -42,6 +42,11 @@ function setupExplore(sales, scoped, cities, years) {
   if (!Number.isInteger(sort) || sort < 0 || sort >= headings.length) sort = 0;
   let direction = address.searchParams.get('desc') === '1' ? -1 : 1;
   headings.forEach((th, i) => {
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox', '0 0 16 16');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = '<path d="M4 6l4-4 4 4"/><path d="M4 10l4 4 4-4"/>';
+    th.firstChild.append(icon);
     th.firstChild.onclick = () => {
       direction = sort === i ? -direction : i ? -1 : 1;
       sort = i;
@@ -91,7 +96,12 @@ function setupExplore(sales, scoped, cities, years) {
     pin.textContent = i + 1;
     pin.style.left = left / 960 * 100 + '%';
     pin.style.top = top / 546 * 100 + '%';
-    pin.title = city;
+    for (const event of ['pointerenter', 'focus']) {
+      pin.addEventListener(event, () => { byId('mapLabel').textContent = city; });
+    }
+    for (const event of ['pointerleave', 'blur']) {
+      pin.addEventListener(event, () => { byId('mapLabel').textContent = byId('place').value || 'All cities'; });
+    }
     pin.setAttribute('aria-label', city);
     const key = document.createElement('button');
     key.textContent = (i + 1) + ' · ' + city;
@@ -121,6 +131,7 @@ function setupExplore(sales, scoped, cities, years) {
       near > far || near < limits[0] || far > limits[1];
     byId('scope').textContent = invalid
       ? `Enter both limits in order. Distance must be between 0 and ${limits[1]} miles.` : scope;
+    byId('mapLabel').textContent = city || 'All cities';
     for (const marker of markers) {
       const active = marker.city === city;
       marker.pin.setAttribute('aria-pressed', active);

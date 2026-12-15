@@ -27,10 +27,22 @@ function moreQuestions(headers, rows, all, valid) {
     return node;
   }
 
+  const axes = {
+    3: ['City · Mean rank before and after', 'Rank change (places)'],
+    4: ['Campus · Annual medians', 'Change (%)'],
+    5: ['Campus area', 'Median days'],
+    6: ['Campus area', 'Tax share (%)'],
+    7: ['City · Sales used', 'Median price ($)'],
+    8: ['City · Sales used', 'Median days'],
+    9: ['Month of sale', 'Sales (count)'],
+    10: ['Distance to campus (mi)', 'Sales (count)']
+  };
   function plot(q, title) {
     const figure = byId('plot' + q);
     figure.replaceChildren();
     element('figcaption', figure, title);
+    const labels = element('div', figure, '', 'axes');
+    for (const label of axes[q]) element('span', labels, label);
     return figure;
   }
 
@@ -38,6 +50,8 @@ function moreQuestions(headers, rows, all, valid) {
   function draw(q, title, data, format, dots = false) {
     const figure = plot(q, title);
     const values = data.map(d => d.value);
+    const lowest = Math.min(...values.filter(v => v !== null));
+    const highest = Math.max(...values.filter(v => v !== null));
     const min = Math.min(0, ...values), max = Math.max(0, ...values);
     const position = v => 100 * (v - min) / (max - min || 1);
     for (const d of data) {
@@ -47,6 +61,12 @@ function moreQuestions(headers, rows, all, valid) {
       const track = element('div', row, '', 'track');
       element('strong', row, d.value === null ? 'No data' : format(d.value));
       if (d.value === null) continue;
+      const highlight = (q === 3 && d.value !== 0) ||
+        (q === 4 && (d.value === highest || d.value < 0)) ||
+        ([5,6].includes(q) && (d.value === highest || d.value === lowest)) ||
+        ([7,8].includes(q) && d.value === lowest);
+      row.classList.toggle('highlight', highlight);
+      if (min < 0) element('span', track, '', 'baseline').style.left = position(0) + '%';
       const mark = element('span', track, '', dots ? 'dot' : d.value < 0 ? 'bar mean' : 'bar');
       if (dots) mark.style.left = position(d.value) + '%';
       else {
@@ -97,11 +117,11 @@ function moreQuestions(headers, rows, all, valid) {
     const data = cities.map(name => {
       const group = matches.filter(s => s.city === name);
       return {name, value: group.length ? median(group.map(s => s[key])) : null,
-        detail: group.length + (group.length === 1 ? ' sale' : ' sales')};
+        detail: group.length.toLocaleString('en-US') + (group.length === 1 ? ' sale' : ' sales')};
     }).sort((a, b) => (a.value ?? Infinity) - (b.value ?? Infinity));
     const metric = q === 7 ? 'median sale price' : 'median time to contract';
-    answer(q, matches.length ? (q === 7 ? 'Lowest ' : 'Shortest ') + metric + ' — ' + extreme(data, Math.min, format) + '.' : 'No matching sales.');
-    draw(q, 'City · Sales used · ' + metric, data, format);
+    answer(q, matches.length ? (q === 7 ? 'Lowest ' : 'Shortest ') + metric + ' — ' + extreme(data, Math.min, format) + '.' : 'No matching sales. Try a different bedroom count or price range.');
+    draw(q, q === 7 ? 'Median sale price by city' : 'Median time to contract by city', data, format);
   }
 
   for (const [id, options] of [['campus', campuses], ['city', cities], ['year', unique('year')]]) {
@@ -141,7 +161,7 @@ function moreQuestions(headers, rows, all, valid) {
     const peak = Math.max(...months.map(m => m.value));
     answer(9, city + ' in ' + year + ' — ' + (peak ? 'most sales in ' +
       extreme(months, Math.max, n => n + (n === 1 ? ' sale' : ' sales')) : 'no dated sales') + '.');
-    const area = element('div', plot(9, 'Recorded sales by month'), '', 'months');
+    const area = element('div', plot(9, city + ' · Monthly sales in ' + year), '', 'months');
     const height = m => 150 * (1 - m.value / (peak || 1));
     const points = months.map((m, i) => (i + 0.5) + ',' + height(m)).join(' ');
     area.innerHTML = `<svg viewBox="0 0 12 150" preserveAspectRatio="none" aria-hidden="true">
@@ -149,6 +169,8 @@ function moreQuestions(headers, rows, all, valid) {
     </svg>`;
     for (const month of months) {
       const column = element('div', area, month.name.slice(0, 3));
+      column.style.setProperty("--point", height(month) + "px");
+      if (peak && month.value === peak) column.classList.add('peak');
       element('b', column, month.value).style.top = height(month) + 'px';
     }
   });
@@ -157,14 +179,14 @@ function moreQuestions(headers, rows, all, valid) {
     const campus = byId('campus').value, budget = number('budget'), beds = number('minimumBeds');
     const distances = scoped.filter(s => s.campus === campus && s.price <= budget && s.beds >= beds)
       .map(s => s.miles);
-    if (!distances.length) return answer(10, '0 matching sales. No median distance is available.');
+    if (!distances.length) return answer(10, '0 matching sales. Try raising the budget or lowering the bedroom minimum.');
     const distance = (Math.round(median(distances) * 100) / 100).toFixed(2);
-    const count = distances.length + (distances.length === 1 ? ' sale' : ' sales');
+    const count = distances.length.toLocaleString('en-US') + (distances.length === 1 ? ' sale' : ' sales');
     answer(10, `${campus} — ${count} matched. The median distance was ${distance} miles.`);
     const bins = Array.from({length: Math.floor(Math.max(...distances)) + 1}, (_, i) => ({
       name: i + ' to under ' + (i + 1) + ' miles', value: 0
     }));
     for (const miles of distances) bins[Math.floor(miles)].value++;
-    draw(10, `${count} by distance · Median ${distance} miles`, bins, n => n + (n === 1 ? ' sale' : ' sales'));
+    draw(10, `${count} by distance · Median ${distance} miles`, bins, n => n.toLocaleString('en-US') + (n === 1 ? ' sale' : ' sales'));
   });
 }
