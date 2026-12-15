@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Median home sale prices across 18 college towns, computed from recorded sales.">
+  <meta name="description" content="Compare college-town median sale prices and see how extreme sales affect averages.">
   <title>Home prices in college towns</title>
   <link rel="icon" href="data:,">
   <style>
@@ -12,67 +12,79 @@
     body { margin: 0; background: #f6f8f7; color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
     main { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 58px 0 40px; }
     .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { max-width: 720px; margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.03; }
-    .intro { max-width: 680px; margin: 20px 0 32px; color: var(--muted); font-size: 1.08rem; }
-    .summary { display: flex; flex-wrap: wrap; gap: 12px 30px; padding: 18px 22px; background: var(--pale); border-left: 4px solid var(--accent); }
-    .summary strong { display: block; font-size: 1.35rem; }
-    .summary span { color: var(--muted); font-size: .87rem; }
-    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 42px 0 14px; }
-    h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; font-weight: 500; }
-    .section-head p { margin: 0; color: var(--muted); font-size: .88rem; }
-    .chart-card, .table-wrap { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: 0 5px 18px #18313a0b; }
-    .chart-scroll { overflow-x: auto; padding: 18px 14px 8px; }
-    svg { display: block; width: 100%; min-width: 720px; height: auto; }
-    .bar { fill: #82c7c2; transition: fill .15s ease; }
-    .bar:hover, .bar:focus { fill: var(--accent); }
-    .chart-label { fill: #45565e; font: 12px Inter, ui-sans-serif, system-ui, sans-serif; }
-    .chart-value { fill: #20333a; font: 700 11px Inter, ui-sans-serif, system-ui, sans-serif; }
-    .gridline { stroke: #e8edef; stroke-width: 1; }
-    .axis-label { fill: #718087; font: 11px Inter, ui-sans-serif, system-ui, sans-serif; }
-    .table-wrap { margin-top: 18px; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 12px 18px; border-bottom: 1px solid #edf0f1; }
-    th { background: #f8faf9; color: #52636b; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
-    td { font-variant-numeric: tabular-nums; }
-    tbody tr:last-child td { border-bottom: 0; }
-    tbody tr:hover { background: #f5faf9; }
-    .price { text-align: right; font-weight: 700; white-space: nowrap; }
-    .rank { width: 58px; color: #7b898f; }
-    .note { margin: 14px 0 0; color: var(--muted); font-size: .87rem; }
-    footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
-    footer a { color: var(--accent); }
-    .status { padding: 30px; color: var(--muted); }
-    @media (max-width: 600px) { main { width: min(100% - 28px, 1080px); padding-top: 36px; } .section-head { display: block; } .section-head p { margin-top: 6px; } th, td { padding: 10px 12px; } }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.03; }
+    header { padding-bottom: 32px; border-bottom: 2px solid var(--ink); }
+    section { margin: 42px 0 60px; }
+    h2 { font: 500 clamp(1.65rem, 4vw, 2.2rem)/1.15 Georgia, serif; margin: 0; }
+    .answer { font-size: 1.12rem; margin-bottom: 6px; }
+    .note, footer { color: var(--muted); font-size: .92rem; }
+    .note { margin-top: 0; max-width: 80ch; }
+    a { color: #07686c; }
+    figure { margin: 22px 0 0; background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .row { display: grid; grid-template-columns: 165px 1fr 108px; align-items: center; gap: 14px; padding: 9px 20px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .comparison .row { grid-template-columns: 165px 1fr 108px 108px 70px; }
+    figcaption.row { background: var(--ink); color: white; font-weight: 600; }
+    .row + .row { border-top: 1px solid #edf1f2; }
+    .row:nth-child(2), div.row:hover { background: var(--pale); }
+    .row:nth-child(2) { font-weight: bold; }
+    .row span { text-align: right; }
+    .track { display: grid; gap: 3px; background: #f1f5f5; border-radius: 3px; }
+    .bar { height: 14px; background: var(--accent); border-radius: 0 3px 3px 0; }
+    .comparison .bar { height: 8px; }
+    .mean { background: #ce662e; }
+    .key::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .35em; background: #40c5bf; }
+    .key + .key::before { background: #ff995e; }
+    @media (max-width: 760px) {
+      main { width: calc(100% - 28px); padding-top: 30px; }
+      .row, .comparison .row { padding: 10px; gap: 6px; grid-template-columns: 1fr auto; font-size: .82rem; }
+      .comparison .row { grid-template-columns: 1fr 81px 81px 48px; font-size: .76rem; }
+      .row b { font-weight: inherit; overflow-wrap: anywhere; }
+      .track { grid-column: 1 / -1; grid-row: 2; }
+      figcaption i { display: none; }
+    }
+    @media (max-width: 430px) {
+      .comparison .row { grid-template-columns: 1fr 1fr 58px; }
+      .comparison b { grid-column: 1 / -1; font-weight: 600; }
+      .comparison figcaption b { display: none; }
+      .comparison figcaption span { grid-row: 1; font-size: .76rem; }
+      .comparison span { text-align: left; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <p class="eyebrow">College-town home sales · 2026</p>
-    <h1>What homes sell for near campus</h1>
-    <p class="intro">A city-by-city look at the middle sale price across 18 college towns. The median gives a clearer sense of a typical sale when a few unusually low or high prices can pull an average around.</p>
-    <div class="summary" aria-label="Dataset summary">
-      <div><strong id="town-count">—</strong><span>college towns</span></div>
-      <div><strong id="sale-count">—</strong><span>sales at $1,000 or more</span></div>
-      <div><strong id="overall-median">—</strong><span>overall median sale price</span></div>
-    </div>
-
-    <section aria-labelledby="chart-title">
-      <div class="section-head"><h2 id="chart-title">Median sale price by town</h2><p>Sorted from highest to lowest</p></div>
-      <div class="chart-card"><div id="chart" class="chart-scroll"><p class="status">Loading sale records…</p></div></div>
-      <p class="note">Each bar shows the median sale price. Hover or focus a bar to see the exact whole-dollar value.</p>
+    <header>
+      <p class="eyebrow">College-town home sales</p>
+      <h1>Home prices by city</h1>
+    </header>
+    <p id="status" role="status">Loading sale records…</p>
+    <section aria-labelledby="q1">
+      <p class="eyebrow">Q1 · Valid prices</p>
+      <h2 id="q1">Which city has the highest median sale price?</h2>
+      <p class="answer" id="highest"></p>
+      <p class="note" id="rule"></p>
+      <figure id="medians">
+        <figcaption class="row"><b>City</b><i></i><span>Median</span></figcaption>
+      </figure>
     </section>
-
-    <section aria-labelledby="table-title">
-      <div class="section-head"><h2 id="table-title">Every town, in detail</h2><p id="table-subtitle">Median prices and qualifying sale counts</p></div>
-      <div class="table-wrap"><table><thead><tr><th scope="col">Rank</th><th scope="col">Town</th><th scope="col" class="price">Median sale price</th><th scope="col" class="price">Sales</th></tr></thead><tbody id="results"><tr><td colspan="4" class="status">Loading…</td></tr></tbody></table></div>
-      <p class="note">Only sales of $1,000 or more are included in the medians, following the dataset description sheet’s guidance on implausible prices.</p>
+    <section aria-labelledby="q2">
+      <p class="eyebrow">Q2 · All sales</p>
+      <h2 id="q2">Where is the mean furthest above the median in percentage terms?</h2>
+      <p class="answer" id="largest"></p>
+      <p class="note" id="cause"></p>
+      <figure id="gaps" class="comparison">
+        <figcaption class="row"><b>City</b><i></i><span class="key">Median</span><span class="key">Mean</span><span>Gap</span></figcaption>
+      </figure>
+      <p class="note">All recorded prices are included. The gap is the difference between the mean and median divided by the median, expressed as a percentage.</p>
     </section>
-
-    <footer>Source: <a href="docs/data_description_sheet.md">College-town home sales dataset, version 1.0</a>. Data collected March 2026. Values are as reported by the collection source, not verified against county records.</footer>
+    <footer>Source · <a href="data/college_town_home_sales.csv">College-town home sales (CSV)</a> · <a href="docs/data_description_sheet.md">Data notes</a>. Reported prices have not been verified against county records.</footer>
   </main>
   <script>
-    const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-    const number = new Intl.NumberFormat('en-US');
+    const minimum = 10000, maximum = 5000000;
+    const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const money = value => dollars.format(value).replace(/\.00$/, '');
+    const percent = new Intl.NumberFormat('en-US', { style: 'percent', minimumFractionDigits: 2 });
+    const byId = id => document.getElementById(id);
 
     function parseCsv(text) {
       const rows = [];
@@ -98,54 +110,73 @@
       return values.length % 2 ? values[middle] : (values[middle - 1] + values[middle]) / 2;
     }
 
-    function renderChart(cities) {
-      const width = 960, rowHeight = 39, left = 190, right = 112, top = 24, bottom = 38;
-      const height = top + bottom + rowHeight * cities.length;
-      const maxPrice = Math.ceil(cities[0].median / 100000) * 100000;
-      const plotWidth = width - left - right;
-      const ticks = 5;
-      let svg = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="chart-svg-title chart-svg-desc"><title id="chart-svg-title">Median home sale price by college town</title><desc id="chart-svg-desc">${cities.length} towns sorted from highest to lowest median sale price.</desc>`;
-      for (let i = 0; i <= ticks; i++) {
-        const value = maxPrice * i / ticks;
-        const x = left + plotWidth * i / ticks;
-        svg += `<line class="gridline" x1="${x}" y1="${top - 5}" x2="${x}" y2="${height - bottom}"/><text class="axis-label" x="${x}" y="${height - 12}" text-anchor="middle">${currency.format(value)}</text>`;
+    function chart(id, cities, compare = false) {
+      const scale = Math.max(...cities.map(city => compare ? Math.max(city.mean, city.median) : city.median));
+      for (const city of cities) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const label = document.createElement('b');
+        label.textContent = city.name;
+        const track = document.createElement('div');
+        track.className = 'track';
+        track.setAttribute('aria-hidden', 'true');
+        row.append(label, track);
+        for (const metric of compare ? ['median', 'mean'] : ['median']) {
+          const bar = document.createElement('div');
+          bar.className = 'bar ' + metric;
+          bar.style.width = (city[metric] / scale * 100) + '%';
+          track.append(bar);
+          const value = document.createElement('span');
+          value.textContent = money(city[metric]);
+          row.append(value);
+        }
+        if (compare) {
+          const gap = document.createElement('span');
+          gap.textContent = percent.format(city.gap);
+          row.append(gap);
+        }
+        byId(id).append(row);
       }
-      cities.forEach((city, i) => {
-        const y = top + i * rowHeight;
-        const barWidth = plotWidth * city.median / maxPrice;
-        const label = `${city.city}, ${city.state}`;
-        svg += `<text class="chart-label" x="${left - 12}" y="${y + 20}" text-anchor="end">${label}</text><rect class="bar" x="${left}" y="${y + 4}" width="${barWidth}" height="24" rx="4" tabindex="0" aria-label="${label}: ${currency.format(city.median)} median from ${number.format(city.count)} sales"><title>${label}: ${currency.format(city.median)} · ${number.format(city.count)} sales</title></rect><text class="chart-value" x="${left + barWidth + 7}" y="${y + 20}">${currency.format(city.median)}</text>`;
-      });
-      svg += '</svg>';
-      document.getElementById('chart').innerHTML = svg;
+    }
+
+    function report(rows) {
+      const headers = rows.shift();
+      const city = headers.indexOf('city'), state = headers.indexOf('state'), price = headers.indexOf('sale_price');
+      const groups = new Map();
+      for (const row of rows) {
+        const name = row[city] + ', ' + row[state];
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(Number(row[price]));
+      }
+
+      const valid = [], all = [];
+      for (const [name, prices] of groups) {
+        const qualifying = prices.filter(p => minimum <= p && p <= maximum);
+        valid.push({ name, median: median(qualifying) });
+        const middle = median(prices);
+        const mean = prices.reduce((sum, p) => sum + p, 0) / prices.length;
+        all.push({ name, median: middle, mean, gap: (mean - middle) / middle, high: Math.max(...prices) });
+      }
+      valid.sort((a, b) => b.median - a.median);
+      all.sort((a, b) => b.gap - a.gap);
+      const top = valid[0], widest = all[0];
+      byId('highest').textContent = `${top.name} has the highest median at ${money(top.median)}.`;
+      byId('rule').textContent = `Includes sales from ${money(minimum)} through ${money(maximum)}, including both endpoints.`;
+      byId('largest').textContent = `In ${widest.name}, the mean of ${money(widest.mean)} is ${percent.format(widest.gap)} above the median of ${money(widest.median)}.`;
+      byId('cause').textContent = `Very high recorded prices, including a potentially implausible ${money(widest.high)} sale, pull the mean upward. The median depends on the middle sales, so the size of that extreme price has little effect on it.`;
+      chart('medians', valid);
+      chart('gaps', all, true);
     }
 
     async function load() {
       try {
         const response = await fetch('data/college_town_home_sales.csv');
-        if (!response.ok) throw new Error('Could not load the sale data.');
-        const rows = parseCsv(await response.text());
-        const headers = rows.shift();
-        const cityIndex = headers.indexOf('city'), stateIndex = headers.indexOf('state'), priceIndex = headers.indexOf('sale_price');
-        const grouped = new Map(), allPrices = [];
-        for (const row of rows) {
-          const price = Number(row[priceIndex]);
-          if (!Number.isFinite(price) || price < 1000) continue;
-          const city = row[cityIndex], state = row[stateIndex], key = `${city}\u0000${state}`;
-          if (!grouped.has(key)) grouped.set(key, { city, state, prices: [] });
-          grouped.get(key).prices.push(price);
-          allPrices.push(price);
-        }
-        const cities = [...grouped.values()].map(group => ({ city: group.city, state: group.state, count: group.prices.length, median: median(group.prices) })).sort((a, b) => b.median - a.median || a.city.localeCompare(b.city));
-        document.getElementById('town-count').textContent = number.format(cities.length);
-        document.getElementById('sale-count').textContent = number.format(allPrices.length);
-        document.getElementById('overall-median').textContent = currency.format(median(allPrices));
-        document.getElementById('table-subtitle').textContent = `${number.format(cities.length)} towns · prices rounded to whole dollars`;
-        document.getElementById('results').innerHTML = cities.map((city, index) => `<tr><td class="rank">${index + 1}</td><td>${city.city}, ${city.state}</td><td class="price">${currency.format(city.median)}</td><td class="price">${number.format(city.count)}</td></tr>`).join('');
-        renderChart(cities);
+        if (!response.ok) throw new Error(response.statusText);
+        report(parseCsv(await response.text()));
+        byId('status').remove();
       } catch (error) {
-        document.getElementById('chart').innerHTML = `<p class="status">${error.message} Try opening the page from the published site.</p>`;
-        document.getElementById('results').innerHTML = '<tr><td colspan="4" class="status">The sale data could not be loaded.</td></tr>';
+        console.error(error);
+        byId('status').textContent = 'Could not load the sales report. Please reload the page.';
       }
     }
     load();
