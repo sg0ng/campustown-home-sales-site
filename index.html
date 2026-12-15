@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore home prices, time on market, property taxes and distance to campus by city and university.">
   <title>College-town home sales</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="campus.svg">
   <script>
     const themeKey = 'college-town-sales-theme';
     const root = document.documentElement;
@@ -14,6 +14,8 @@
     root.dataset.theme = preference || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   </script>
   <style>
+    @font-face { font-family: "DM Sans"; src: url(fonts/dm-sans.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+    @font-face { font-family: "Source Serif"; src: url(fonts/source-serif-4.woff2) format("woff2"); font-weight: 200 900; font-display: swap }
     :root {
       color-scheme: light;
       --page: #f6f8f7; --surface: white; --ink: #1d2b35; --muted: #53636c;
@@ -31,7 +33,7 @@
     #theme {
       display: flex; align-items: center; gap: 9px; padding: 10px 14px;
       border: 1px solid var(--line); border-radius: 24px; background: var(--surface);
-      color: var(--ink); font: 600 .88rem system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+      color: var(--ink); font: 600 .88rem "DM Sans", sans-serif; white-space: nowrap; cursor: pointer;
     }
     #theme:hover { background: var(--pale); }
     #theme:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -43,13 +45,30 @@
       background: radial-gradient(circle at 23px center, var(--surface) 6px, transparent 7px) var(--accent);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
-    main { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 58px 0 40px; }
+    body { margin: 0; background: var(--page); color: var(--ink); font-family: "DM Sans", sans-serif; line-height: 1.5; }
+    main { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 26px 0 48px; }
     .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.03; }
-    header { padding-bottom: 32px; border-bottom: 2px solid var(--ink); }
+    h1 { margin: 0; font-family: "Source Serif", serif; font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.03; }
+    header { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .masthead { padding: clamp(24px,4vw,48px); border-radius: 18px; color: #fff; background: #13343d url(campus.svg) right bottom / 34% auto no-repeat; }
+    .masthead h1 { max-width: 65%; text-wrap: balance; }
+    .masthead p { color: #c4e8df; max-width: 60%; margin: 16px 0 0; font-size: 1.05rem; }
+    .toolbar .eyebrow { display: flex; align-items: center; gap: 10px; }
+    .toolbar .eyebrow::before { content: ""; width: 24px; height: 20px; background: var(--accent); clip-path: polygon(0 36%,50% 0,100% 36%,100% 48%,92% 48%,92% 88%,100% 88%,100% 100%,0 100%,0 88%,8% 88%,8% 48%,0 48%); }
+    section + section { border-top: 1px solid var(--line); padding-top: 44px; }
+    h2 { letter-spacing: -.025em; text-wrap: balance; }
+    section > a, footer a { font-weight: 650; text-underline-offset: 4px; }
+    .answer { max-width: 75ch; line-height: 1.6; }
+    #status { padding: 20px; border-radius: 10px; background: var(--pale); }
+    #status ~ section { display: none; }
+    @media(max-width: 600px) {
+      .masthead { background-size: 160px; padding-bottom: 110px; }
+      .masthead h1, .masthead p { max-width: none; }
+      .masthead p { font-size: .93rem; }
+      section + section { padding-top: 30px; }
+    }
     section { margin: 42px 0 60px; }
-    h2 { font: 500 clamp(1.65rem, 4vw, 2.2rem)/1.15 Georgia, serif; margin: 0; }
+    h2 { font: 500 clamp(1.65rem, 4vw, 2.2rem)/1.15 "Source Serif", serif; margin: 0; }
     .answer { font-size: 1.12rem; margin-bottom: 6px; }
     .note, footer { color: var(--muted); font-size: .92rem; }
     .note { margin-top: 0; max-width: 80ch; }
@@ -96,14 +115,17 @@
         <p class="eyebrow">Housing report</p>
         <button type="button" id="theme" role="switch" aria-checked="false">Dark mode</button>
       </div>
-      <h1>College-town home sales</h1>
+      <div class="masthead">
+        <h1>College-town home sales</h1>
+        <p>Compare sale prices, time on the market and property taxes near campus.</p>
+      </div>
       <nav aria-label="Report navigation"><a href="#explore">Explore</a><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a><a href="#insights">Insights</a><a href="#methods">Methods</a></nav>
     </header>
     <p id="status" role="status">Loading sale records…</p>
     <section id="explore" aria-labelledby="explore-title">
       <p class="eyebrow">Interactive dashboard</p>
-      <h2 id="explore-title">Explore home sales</h2>
-      <p class="note">Filters apply only here. Each question below uses its own settings. Copy the page address to share your selections.</p>
+      <h2 id="explore-title">Explore sales</h2>
+      <p class="note">These filters affect Explore only. Copy the page address to share your selections.</p>
       <div class="filters">
         <label>City<select id="place"><option value="">All cities</option></select></label>
         <label>Sale year<select id="sold"><option value="">All years</option></select></label>

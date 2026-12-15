@@ -1,6 +1,6 @@
 #explore, #methods { scroll-margin-top: 20px }
 #methods { max-width: 76ch }
-#explore h3 { margin: 36px 0 10px; font: 500 1.55rem Georgia, serif }
+#explore h3 { margin: 36px 0 10px; font: 500 1.55rem "Source Serif", serif }
 #explore h2 + p { margin-top: 10px }
 .filters, .metrics, .pair { display: grid; gap: 16px; margin: 22px 0; grid-template-columns: repeat(4,minmax(0,1fr)) }
 .filters input[type=range] { padding: 0; margin: 8px 0 0; accent-color: var(--accent); cursor: grab; height: 24px }
@@ -12,7 +12,7 @@
 #map { position: relative; background: var(--track); border-radius: 12px; overflow: hidden }
 #map svg { display: block; width: 100%; background: url(states.svg) center/contain no-repeat; fill: #102e38; stroke: #18323b; stroke-width: 2.5 }
 #map .selected { stroke: #ac3905; stroke-width: 6 }
-#explore #map button { position: absolute; transform: translate(-50%,-50%); background: #143440; color: white; border: 1px solid white; font: bold 12px system-ui; width: clamp(25px,4vw,35px); aspect-ratio: 1; padding: 0; border-radius: 50% }
+#explore #map button { position: absolute; transform: translate(-50%,-50%); background: #143440; color: white; border: 1px solid white; font: bold 12px "DM Sans", sans-serif; width: clamp(25px,4vw,35px); aspect-ratio: 1; padding: 0; border-radius: 50% }
 #key { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px }
 #explore #key button { text-align: left; border-radius: 6px; font-size: .84rem; min-height: 34px }
 #explore #map button:is([aria-pressed=true],:hover), #explore #key button:is([aria-pressed=true],:hover) { background: #a83c08; color: white }

@@ -1,6 +1,7 @@
 nav, .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px }
 nav a, input, select { padding:10px 14px; background:var(--surface); border:1px solid var(--line); border-radius:8px; font:inherit; color:var(--ink) }
-nav a { text-decoration:none; font-weight:600; color:var(--accent) }
+nav { gap: 5px; justify-content: space-between }
+nav a { padding: 9px clamp(7px,1vw,14px); font-size: .9rem; text-decoration:none; font-weight:600; color:var(--accent) }
 nav a:hover, .item:hover { background:var(--pale) }
 h2 { scroll-margin-top:55px }
 label { display:grid; gap:6px; font-size:.9rem; font-weight:600; max-width:100%; min-width:0 }
@@ -27,7 +28,7 @@ input, select { min-width:0; max-width:100%; width:100% }
 
 #insights { border-top: 2px solid var(--line); padding-top: 32px }
 #insights article { max-width: 72ch; line-height: 1.7; margin: 28px auto 44px }
-#insights h3 { font: 500 1.55rem/1.25 Georgia, serif; margin-bottom: 12px }
+#insights h3 { font: 500 1.55rem/1.25 "Source Serif", serif; margin-bottom: 12px }
 #insights table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--surface) }
 #insights caption { color: var(--accent); font-weight: 700; text-align: left; padding-bottom: 8px }
 #insights th, #insights td { border-bottom: 1px solid var(--line); text-align: right; padding: 10px }
