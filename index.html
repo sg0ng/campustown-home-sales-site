@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare college-town median sale prices and see how extreme sales affect averages.">
-  <title>Home prices in college towns</title>
+  <meta name="description" content="Explore home prices, time on market, property taxes and distance to campus by city and university.">
+  <title>College-town home sales</title>
   <link rel="icon" href="data:,">
   <script>
     const themeKey = 'college-town-sales-theme';
@@ -84,15 +84,18 @@
       .comparison span { text-align: left; }
     }
   </style>
+  <link rel="stylesheet" href="questions.css">
+  <script src="questions.js"></script>
 </head>
 <body>
   <main>
     <header>
       <div class="toolbar">
-        <p class="eyebrow">College-town home sales</p>
+        <p class="eyebrow">Housing report</p>
         <button type="button" id="theme" role="switch" aria-checked="false">Dark mode</button>
       </div>
-      <h1>Home prices by city</h1>
+      <h1>College-town home sales</h1>
+      <nav aria-label="Jump to question"><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a></nav>
     </header>
     <p id="status" role="status">Loading sale records…</p>
     <section aria-labelledby="q1">
@@ -113,6 +116,66 @@
         <figcaption class="row"><b>City</b><i></i><span class="key">Median</span><span class="key">Mean</span><span>Gap</span></figcaption>
       </figure>
       <p class="note">All recorded prices are included. The gap is the difference between the mean and median divided by the median, expressed as a percentage.</p>
+    </section>
+    <section aria-labelledby="q3">
+      <p class="eyebrow">Q3 · All sales vs. valid prices</p>
+      <h2 id="q3">How does the price range change city rankings?</h2>
+      <p class="answer" id="answer3" aria-live="polite"></p>
+      <figure class="plot" id="plot3"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section aria-labelledby="q4">
+      <p class="eyebrow">Q4 · Valid prices</p>
+      <h2 id="q4">Where did median prices rise or fall from 2024 to 2025?</h2>
+      <p class="answer" id="answer4" aria-live="polite"></p>
+      <figure class="plot" id="plot4"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section aria-labelledby="q5">
+      <p class="eyebrow">Q5 · Valid prices · Both dates required</p>
+      <h2 id="q5">Where did homes go under contract fastest and slowest?</h2>
+      <p class="answer" id="answer5" aria-live="polite"></p>
+      <figure class="plot" id="plot5"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section aria-labelledby="q6">
+      <p class="eyebrow">Q6 · Valid prices · Tax above zero and below 10% of price</p>
+      <h2 id="q6">Where was the annual property tax burden highest and lowest?</h2>
+      <p class="answer" id="answer6" aria-live="polite"></p>
+      <figure class="plot" id="plot6"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section aria-labelledby="q7">
+      <p class="eyebrow">Q7 · Valid prices</p>
+      <h2 id="q7">Which city has the lowest median price for this bedroom count?</h2>
+      <div class="controls"><label>Exact bedrooms<input id="beds" type="number" min="0" value="3" required></label></div>
+      <p class="answer" id="answer7" aria-live="polite"></p>
+      <figure class="plot" id="plot7"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section aria-labelledby="q8">
+      <p class="eyebrow">Q8 · Valid prices · Both dates required</p>
+      <h2 id="q8">Where do homes in this price range go under contract fastest?</h2>
+      <div class="controls"><label>Minimum price ($)<input id="low" type="number" step="any" value="200000" required></label><label>Maximum price ($)<input id="high" type="number" step="any" value="400000" required></label></div>
+      <p class="answer" id="answer8" aria-live="polite"></p>
+      <figure class="plot" id="plot8"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section aria-labelledby="q9">
+      <p class="eyebrow">Q9 · All dated sales</p>
+      <h2 id="q9">Which month recorded the most sales?</h2>
+      <div class="controls"><label>City<select id="city"></select></label><label>Sale year<select id="year"></select></label></div>
+      <p class="answer" id="answer9" aria-live="polite"></p>
+      <figure class="plot" id="plot9"></figure>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section aria-labelledby="q10">
+      <p class="eyebrow">Q10 · Valid prices</p>
+      <h2 id="q10">How close to campus can you live on this budget?</h2>
+      <div class="controls"><label>Campus area<select id="campus"></select></label><label>Maximum budget ($)<input id="budget" type="number" step="any" value="400000" required></label><label>Minimum bedrooms<input id="minimumBeds" type="number" min="0" value="2" required></label></div>
+      <p class="answer" id="answer10" aria-live="polite"></p>
+      <figure class="plot" id="plot10"></figure>
+      <a href="#top">Back to top ↑</a>
     </section>
     <footer>Source · <a href="data/college_town_home_sales.csv">College-town home sales (CSV)</a> · <a href="docs/data_description_sheet.md">Data notes</a>. Reported prices have not been verified against county records.</footer>
   </main>
@@ -198,7 +261,7 @@
       const valid = [], all = [];
       for (const [name, prices] of groups) {
         const qualifying = prices.filter(p => minimum <= p && p <= maximum);
-        valid.push({ name, median: median(qualifying) });
+        valid.push({ name, mean: qualifying.reduce((sum, p) => sum + p, 0) / qualifying.length, median: median(qualifying) });
         const middle = median(prices);
         const mean = prices.reduce((sum, p) => sum + p, 0) / prices.length;
         all.push({ name, median: middle, mean, gap: (mean - middle) / middle, high: Math.max(...prices) });
@@ -212,6 +275,7 @@
       byId('cause').textContent = `Very high recorded prices, including a potentially implausible ${money(widest.high)} sale, pull the mean upward. The median depends on the middle sales, so the size of that extreme price has little effect on it.`;
       chart('medians', valid);
       chart('gaps', all, true);
+      moreQuestions(headers, rows, all, valid);
     }
 
     async function load() {
