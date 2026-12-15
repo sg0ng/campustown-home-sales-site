@@ -6,6 +6,8 @@ function moreQuestions(headers, rows, all, valid) {
       city: get('city') + ', ' + get('state'), campus: get('university'),
       year: get('sale_date').slice(0, 4), month: Number(get('sale_date').slice(5, 7)),
       price: Number(get('sale_price')), tax: Number(get('tax_annual_amount')),
+      lat: Number(get('latitude')), lon: Number(get('longitude')),
+      basement: get('has_basement') || 'unknown',
       beds: Number(get('beds')), miles: Number(get('miles_to_campus')),
       days: listed && contract ? (Date.parse(contract) - Date.parse(listed)) / 86400000 : null
     };
@@ -106,6 +108,7 @@ function moreQuestions(headers, rows, all, valid) {
     for (const option of options) element('option', byId(id), option);
   }
   byId('year').value = '2025';
+  setupExplore(sales, scoped, cities, unique('year'));
   function bind(q, update) {
     const controls = byId('q' + q).nextElementSibling;
     function render() {
