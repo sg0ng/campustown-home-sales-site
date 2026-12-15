@@ -6,10 +6,44 @@
   <meta name="description" content="Compare college-town median sale prices and see how extreme sales affect averages.">
   <title>Home prices in college towns</title>
   <link rel="icon" href="data:,">
+  <script>
+    const themeKey = 'college-town-sales-theme';
+    const root = document.documentElement;
+    let preference;
+    try { preference = localStorage.getItem(themeKey); } catch {}
+    root.dataset.theme = preference || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  </script>
   <style>
-    :root { color-scheme: light; --ink: #1d2b35; --muted: #5d6b73; --line: #dce3e5; --accent: #087e83; --pale: #e9f5f3; }
+    :root {
+      color-scheme: light;
+      --page: #f6f8f7; --surface: white; --ink: #1d2b35; --muted: #53636c;
+      --line: #dce3e5; --track: #eff3f4; --pale: #e9f5f3;
+      --accent: #067478; --mean: #bd5420;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #10191f; --surface: #17232b; --ink: #f1f7f8; --muted: #b5c6cf;
+      --line: #344751; --track: #30434e; --pale: #1d3d42;
+      --accent: #57d6cd; --mean: #ffa470;
+    }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .toolbar .eyebrow { margin: 0; }
+    #theme {
+      display: flex; align-items: center; gap: 9px; padding: 10px 14px;
+      border: 1px solid var(--line); border-radius: 24px; background: var(--surface);
+      color: var(--ink); font: 600 .88rem system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+    }
+    #theme:hover { background: var(--pale); }
+    #theme:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    #theme::after {
+      content: ""; width: 32px; height: 18px; border-radius: 12px;
+      background: radial-gradient(circle at 9px center, var(--surface) 6px, transparent 7px) var(--muted);
+    }
+    #theme[aria-checked="true"]::after {
+      background: radial-gradient(circle at 23px center, var(--surface) 6px, transparent 7px) var(--accent);
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f6f8f7; color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
+    body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
     main { width: min(1080px, 100% - 40px); margin: 0 auto; padding: 58px 0 40px; }
     .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
     h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.5rem, 6vw, 4.6rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.03; }
@@ -19,19 +53,19 @@
     .answer { font-size: 1.12rem; margin-bottom: 6px; }
     .note, footer { color: var(--muted); font-size: .92rem; }
     .note { margin-top: 0; max-width: 80ch; }
-    a { color: #07686c; }
-    figure { margin: 22px 0 0; background: white; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    a { color: var(--accent); }
+    figure { margin: 22px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
     .row { display: grid; grid-template-columns: 165px 1fr 108px; align-items: center; gap: 14px; padding: 9px 20px; font-size: .9rem; font-variant-numeric: tabular-nums; }
     .comparison .row { grid-template-columns: 165px 1fr 108px 108px 70px; }
-    figcaption.row { background: var(--ink); color: white; font-weight: 600; }
-    .row + .row { border-top: 1px solid #edf1f2; }
+    figcaption.row { background: #1d2b35; color: white; font-weight: 600; }
+    .row + .row { border-top: 1px solid var(--line); }
     .row:nth-child(2), div.row:hover { background: var(--pale); }
     .row:nth-child(2) { font-weight: bold; }
     .row span { text-align: right; }
-    .track { display: grid; gap: 3px; background: #f1f5f5; border-radius: 3px; }
+    .track { display: grid; gap: 3px; background: var(--track); border-radius: 3px; }
     .bar { height: 14px; background: var(--accent); border-radius: 0 3px 3px 0; }
     .comparison .bar { height: 8px; }
-    .mean { background: #ce662e; }
+    .mean { background: var(--mean); }
     .key::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .35em; background: #40c5bf; }
     .key + .key::before { background: #ff995e; }
     @media (max-width: 760px) {
@@ -54,7 +88,10 @@
 <body>
   <main>
     <header>
-      <p class="eyebrow">College-town home sales</p>
+      <div class="toolbar">
+        <p class="eyebrow">College-town home sales</p>
+        <button type="button" id="theme" role="switch" aria-checked="false">Dark mode</button>
+      </div>
       <h1>Home prices by city</h1>
     </header>
     <p id="status" role="status">Loading sale records…</p>
@@ -80,6 +117,15 @@
     <footer>Source · <a href="data/college_town_home_sales.csv">College-town home sales (CSV)</a> · <a href="docs/data_description_sheet.md">Data notes</a>. Reported prices have not been verified against county records.</footer>
   </main>
   <script>
+    const toggle = document.getElementById('theme');
+    toggle.setAttribute('aria-checked', root.dataset.theme === 'dark');
+    toggle.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      root.dataset.theme = dark ? 'dark' : 'light';
+      toggle.setAttribute('aria-checked', dark);
+      try { localStorage.setItem(themeKey, root.dataset.theme); } catch {}
+    });
+
     const minimum = 10000, maximum = 5000000;
     const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     const money = value => dollars.format(value).replace(/\.00$/, '');
