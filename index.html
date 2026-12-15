@@ -85,6 +85,8 @@
     }
   </style>
   <link rel="stylesheet" href="questions.css">
+  <link rel="stylesheet" href="explore.css">
+  <script src="explore.js"></script>
   <script src="questions.js"></script>
 </head>
 <body>
@@ -95,9 +97,54 @@
         <button type="button" id="theme" role="switch" aria-checked="false">Dark mode</button>
       </div>
       <h1>College-town home sales</h1>
-      <nav aria-label="Jump to question"><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a><a href="#insights">Insights</a></nav>
+      <nav aria-label="Report navigation"><a href="#explore">Explore</a><a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a><a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a><a href="#insights">Insights</a><a href="#methods">Methods</a></nav>
     </header>
     <p id="status" role="status">Loading sale records…</p>
+    <section id="explore" aria-labelledby="explore-title">
+      <p class="eyebrow">Interactive dashboard</p>
+      <h2 id="explore-title">Explore home sales</h2>
+      <p class="note">Filters apply only here. Each question below uses its own settings. Copy the page address to share your selections.</p>
+      <div class="filters">
+        <label>City<select id="place"><option value="">All cities</option></select></label>
+        <label>Sale year<select id="sold"><option value="">All years</option></select></label>
+        <label>Exact bedrooms<select id="rooms"><option value="">Any</option></select></label>
+        <label>Basement<select id="basement"><option value="">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select></label>
+        <label>Minimum price ($)<input type="number" step="any" id="fromPrice"></label>
+        <label>Maximum price ($)<input type="number" step="any" id="toPrice"></label>
+        <div><label>Min. distance (mi)<input type="number" step="any" id="near"></label>
+          <input type="range" aria-label="Minimum distance in miles" id="nearSlider"></div>
+        <div><label>Max. distance (mi)<input type="number" step="any" id="far"></label>
+          <input type="range" aria-label="Maximum distance in miles" id="farSlider"></div>
+      </div>
+      <button id="clear">Reset filters</button>
+      <p class="note" id="scope"></p>
+      <div class="metrics" aria-live="polite">
+        <div>Sales<strong id="salesCount"></strong></div>
+        <div>Median sale price<strong id="saleMedian"></strong></div>
+        <div>Median days on market<strong id="dayMedian"></strong></div>
+      </div>
+      <h3>Choose a city</h3>
+      <p class="note">Select a numbered marker or city name. Select it again to show all cities. Lines connect nearby markers to their locations.</p>
+      <div class="geography">
+        <div id="map" role="group" aria-label="City locations in the contiguous United States">
+          <svg viewBox="0 0 960 546" aria-hidden="true"></svg>
+        </div>
+        <div id="key"></div>
+      </div>
+      <h3>Compare cities</h3>
+      <p class="note">Both cities use the filters above except the city selection.</p>
+      <div class="pair">
+        <div><label>First city<select id="firstCity"></select></label><p id="firstStats"></p></div>
+        <div><label>Second city<select id="secondCity"></select></label><p id="secondStats"></p></div>
+      </div>
+      <h3>Matching sales by city</h3>
+      <p class="note">Bars show median sale price. Select a heading to sort the results.</p>
+      <table aria-label="Matching sales by city">
+        <thead><tr><th><button>City</button></th><th><button>Sales</button></th><th><button>Median price</button></th><th><button>Median days</button></th></tr></thead>
+        <tbody id="matches"></tbody>
+      </table>
+      <a href="#top">Back to top ↑</a>
+    </section>
     <section aria-labelledby="q1">
       <p class="eyebrow">Q1 · Valid prices</p>
       <h2 id="q1">Which city has the highest median sale price?</h2>
@@ -201,6 +248,15 @@
         repeat the same filtering mistake. I would use that same check again before sharing
         an interactive report.</p>
       </article>
+      <a href="#top">Back to top ↑</a>
+    </section>
+    <section id="methods">
+      <h2>Data and methods</h2>
+      <p id="priceRule"></p>
+      <p>Each listing ID counts as a separate sale, even at a repeated address. Cities include the state. Campus areas follow the university field. The map places each city at the median latitude and median longitude of its sales. Distance uses the recorded straight-line miles to the campus landmark.</p>
+      <p>Days on market run from listing to contract. Only records with both dates contribute to that median. Missing dates never count as zero. Year and month use the sale date. Undated sales remain eligible unless a date is needed. Blank basement values count as unknown.</p>
+      <p>Medians average the middle pair for even counts. Means use the sum divided by the count. Q6 divides total annual tax by total sale price for the same sales, excluding missing or nonpositive taxes and taxes at or above 10% of price. A dash means no usable observations.</p>
+      <p><cite>College-town home sales dataset</cite>, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026. Map boundaries from <a href="https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json">PublicaMundi</a>.</p>
       <a href="#top">Back to top ↑</a>
     </section>
     <footer>Source · <a href="data/college_town_home_sales.csv">College-town home sales (CSV)</a> · <a href="docs/data_description_sheet.md">Data notes</a>. Reported prices have not been verified against county records.</footer>
