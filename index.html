@@ -76,30 +76,30 @@
     figure { margin: 22px 0 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
     .row { display: grid; grid-template-columns: 165px 1fr 108px; align-items: center; gap: 14px; padding: 9px 20px; font-size: .9rem; font-variant-numeric: tabular-nums; }
     .comparison .row { grid-template-columns: 165px 1fr 108px 108px 70px; }
-    figcaption.row { background: #1d2b35; color: white; font-weight: 600; }
+    .columns { background: var(--track); font-weight: 600; }
     .row + .row { border-top: 1px solid var(--line); }
-    .row:nth-child(2), div.row:hover { background: var(--pale); }
-    .row:nth-child(2) { font-weight: bold; }
+    div.row:hover { background: var(--pale); }
+
     .row span { text-align: right; }
     .track { display: grid; gap: 3px; background: var(--track); border-radius: 3px; }
     .bar { height: 14px; background: var(--accent); border-radius: 0 3px 3px 0; }
     .comparison .bar { height: 8px; }
     .mean { background: var(--mean); }
-    .key::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .35em; background: #40c5bf; }
-    .key + .key::before { background: #ff995e; }
+    .key::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .35em; background: var(--accent); }
+    .key + .key::before { background: var(--mean); }
     @media (max-width: 760px) {
       main { width: calc(100% - 28px); padding-top: 30px; }
       .row, .comparison .row { padding: 10px; gap: 6px; grid-template-columns: 1fr auto; font-size: .82rem; }
       .comparison .row { grid-template-columns: 1fr 81px 81px 48px; font-size: .76rem; }
       .row b { font-weight: inherit; overflow-wrap: anywhere; }
       .track { grid-column: 1 / -1; grid-row: 2; }
-      figcaption i { display: none; }
+      .columns i { display: none; }
     }
     @media (max-width: 430px) {
       .comparison .row { grid-template-columns: 1fr 1fr 58px; }
       .comparison b { grid-column: 1 / -1; font-weight: 600; }
-      .comparison figcaption b { display: none; }
-      .comparison figcaption span { grid-row: 1; font-size: .76rem; }
+      .comparison .columns b { display: none; }
+      .comparison .columns span { grid-row: 1; font-size: .76rem; }
       .comparison span { text-align: left; }
     }
   </style>
@@ -175,7 +175,8 @@
       <p class="answer" id="highest"></p>
       <p class="note" id="rule"></p>
       <figure id="medians">
-        <figcaption class="row"><b>City</b><i></i><span>Median</span></figcaption>
+        <figcaption>Median sale price by city · Valid prices</figcaption>
+        <aside class="row columns"><b>City</b><i></i><span>Median ($)</span></aside>
       </figure>
     </section>
     <section aria-labelledby="q2">
@@ -184,7 +185,8 @@
       <p class="answer" id="largest"></p>
       <p class="note" id="cause"></p>
       <figure id="gaps" class="comparison">
-        <figcaption class="row"><b>City</b><i></i><span class="key">Median</span><span class="key">Mean</span><span>Gap</span></figcaption>
+        <figcaption>Mean and median sale prices by city · All sales</figcaption>
+        <aside class="row columns"><b>City</b><i></i><span class="key">Median</span><span class="key">Mean</span><span>Gap (%)</span></aside>
       </figure>
       <p class="note">All recorded prices are included. The gap is the difference between the mean and median divided by the median, expressed as a percentage.</p>
     </section>
@@ -330,6 +332,8 @@
       for (const city of cities) {
         const row = document.createElement('div');
         row.className = 'row';
+        const metricKey = compare ? 'gap' : 'median';
+        row.classList.toggle('highlight', city[metricKey] === cities[0][metricKey]);
         const label = document.createElement('b');
         label.textContent = city.name;
         const track = document.createElement('div');
